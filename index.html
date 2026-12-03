@@ -1,20 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redirecting</title>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            document.getElementById("message").textContent = "Redirecting to demo (/active)...";
-
-            setTimeout(function () {
-                window.location.href = "/active";
-            }, 2000);
-        });
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Study Flashcards</title>
+  <script src="/active/prxy/uv/uv.bundle.js"></script>
+  <script src="/active/prxy/uv/uv.config.js"></script>
+  <style>
+    body {
+      margin: 0; height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      background: #0f1115; color: #fff; font-family: -apple-system, sans-serif;
+    }
+    button {
+      width: 260px; padding: 16px; font-size: 16px; font-weight: 600;
+      border: none; border-radius: 12px; cursor: pointer; color: #fff;
+    }
+    button:disabled { opacity: 0.5; }
+    .xbox { background: #107c10; }
+    .gfn  { background: #76b900; color: #000; }
+    #status { font-size: 13px; color: #8b949e; }
+  </style>
 </head>
 <body>
-    <h1 id="message">Redirecting...</h1>
+  <button class="xbox" onclick="launch('https://xbox.com')">Xbox Cloud Gaming</button>
+  <button class="gfn" onclick="launch('https://geforcenow.com')">GeForce NOW</button>
+  <div id="status">Ready</div>
+
+  <script type="module">
+    import { getUV } from "/active/scripts/prxy.mjs";
+
+    window.launch = async function(url) {
+      const status = document.getElementById("status");
+      document.querySelectorAll("button").forEach(b => b.disabled = true);
+      status.textContent = "Connecting to Wisp...";
+      try {
+        const proxyUrl = await getUV(url);
+        window.location.href = proxyUrl;
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+        document.querySelectorAll("button").forEach(b => b.disabled = false);
+      }
+    };
+  </script>
 </body>
 </html>
